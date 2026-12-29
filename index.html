@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serious Investissements - Connexion / Dépôt / Tâches / Retrait</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #14161f;
+            --primary: #7b2cbf;
+            --primary-hover: #9d4edd;
+            --gold: #f4d35e;
+            --gold-bg: rgba(244, 211, 94, 0.08);
+            --gold-border: rgba(244, 211, 94, 0.25);
+            --text-main: #ffffff;
+            --text-muted: #8b92a5;
+            --accent-green: #00e676;
+            --border-color: #232736;
+            --badge-bg: #21153b;
+            --danger: #ff5252;
+            --warning: #ffb300;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding-bottom: 70px; min-height: 100vh; }
+
+        /* Auth Screen */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: radial-gradient(circle at top, rgba(123,44,191,0.22), transparent 55%);
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px 20px;
+            box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+        }
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #0f1118;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+        }
+        .auth-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-tab.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+
+        header {
+            background: linear-gradient(90deg, #1d3557, #7b2cbf, #e63946);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            gap: 8px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo-box { background: var(--card-bg); padding: 8px 12px; border-radius: 8px; font-size: 18px; }
+        .brand-title h1 { font-size: 16px; font-weight: bold; }
+        .brand-title p { font-size: 11px; color: rgba(255,255,255,0.75); }
+        .header-btns { display: flex; gap: 6px; align-items: center; }
+
+        main { padding: 16px; max-width: 640px; margin: 0 auto; }
+
+        .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+        .nav-card {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;
+        }
+        .nav-card.active { background: var(--badge-bg); border-color: var(--primary); }
+        .nav-card i { font-size: 18px; color: var(--primary-hover); margin-bottom: 6px; display: block; }
+        .nav-card span { font-size: 12px; font-weight: 500; }
+
+        .section-view { display: none; }
+        .section-view.active { display: block; }
+
+        .card {
+            background: var(--card-bg); border-radius: 16px; padding: 18px;
+            margin-bottom: 16px; border: 1px solid var(--border-color);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .amount-display { font-size: 28px; font-weight: bold; margin-bottom: 12px; }
+
+        .stat-row {
+            display: flex; justify-content: space-between; padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px;
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: var(--text-muted); }
+        .stat-value { font-weight: 600; }
+
+        .tier-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+        .tier-table th, .tier-table td { padding: 9px 5px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .tier-table th { color: var(--text-muted); font-weight: 600; font-size: 10.5px; text-transform: uppercase; }
+        .tier-table tr:last-child td { border-bottom: none; }
+        .tier-table .task-price { color: var(--accent-green); font-weight: 600; }
+        .tier-table .code-badge { background: var(--badge-bg); color: var(--primary-hover); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+        .form-input {
+            width: 100%; background: #11131a; border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 12px 14px; color: white; font-size: 15px;
+        }
+        .form-input:focus { outline: none; border-color: var(--gold); }
+
+        .gold-box {
+            background: var(--gold-bg); border: 1px solid var(--gold-border);
+            border-radius: 12px; padding: 14px; margin-bottom: 14px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .gold-box-label { font-size: 12px; color: #e6c675; margin-bottom: 3px; }
+        .gold-box-value { font-size: 17px; font-weight: bold; word-break: break-all; }
+
+        .btn-gold {
+            background: var(--gold); color: #111; border: none; width: 100%;
+            padding: 14px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--primary); color: white; border: none; width: 100%;
+            padding: 14px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        .btn-sm {
+            padding: 6px 10px; border-radius: 8px; border: none; cursor: pointer;
+            font-size: 12px; font-weight: 600;
+        }
+        .btn-approve { background: rgba(0,230,118,0.18); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.4); }
+        .btn-reject { background: rgba(255,82,82,0.18); color: var(--danger); border: 1px solid rgba(255,82,82,0.4); }
+        .btn-copy { background: transparent; border: 1px solid var(--gold-border); color: #fff; padding: 7px 11px; border-radius: 16px; cursor: pointer; font-size: 12px; }
+
+        .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .pill-pending { background: rgba(255,179,0,0.18); color: var(--warning); }
+        .pill-approved { background: rgba(0,230,118,0.18); color: var(--accent-green); }
+        .pill-rejected { background: rgba(255,82,82,0.18); color: var(--danger); }
+
+        .ref-code { font-family: monospace; background: rgba(244,211,94,0.12); color: var(--gold); padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+
+        .task-box {
+            background: #171923; border: 1px solid #2d3142; border-radius: 12px;
+            padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #222634; border: 1px solid var(--border-color); color: #fff;
+            padding: 10px 18px; border-radius: 20px; font-size: 13px; display: none; z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ÉCRAN DE CONNEXION / INSCRIPTION -->
+    <div id="auth-screen" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="logo-box">🏛️</div>
+                <div class="brand-title">
+                    <h1>Serious Investissements</h1>
+                    <p>Connectez-vous ou créez votre compte</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Connexion</button>
+                <button class="auth-tab" id="tab-register-btn" onclick="switchAuthTab('register')">Inscription</button>
+            </div>
+
+            <!-- Formulaire Connexion -->
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" id="login-name" class="form-input" placeholder="Ex. Jean Rakoto" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Numéro de téléphone</label>
+                    <input type="tel" id="login-phone" class="form-input" placeholder="Ex. 034 00 000 00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Votre mot de passe" required>
+                </div>
+                <button type="submit" class="btn-gold">Se connecter</button>
+            </form>
+
+            <!-- Formulaire Inscription -->
+            <form id="form-register" class="auth-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" id="reg-name" class="form-input" placeholder="Ex. Jean Rakoto" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Numéro de téléphone</label>
+                    <input type="tel" id="reg-phone" class="form-input" placeholder="Ex. 034 00 000 00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="reg-password" class="form-input" placeholder="Créez un mot de passe" minlength="4" required>
+                </div>
+                <button type="submit" class="btn-primary">S'inscrire</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <div id="app-shell" style="display: none;">
+        <header>
+            <div class="brand">
+                <div class="logo-box">🏛️</div>
+                <div class="brand-title">
+                    <h1>Serious Investissements</h1>
+                    <p id="welcome-user">Dépôt • Tâches • Retrait</p>
+                </div>
+            </div>
+            <div class="header-btns">
+                <button class="btn-sm btn-copy" onclick="resetDemo()">Réinit.</button>
+                <button class="btn-sm btn-copy" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Sortir</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="nav-grid">
+                <div class="nav-card active" data-tab="dashboard" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-gauge"></i><span>Tableau</span>
+                </div>
+                <div class="nav-card" data-tab="deposit" onclick="switchTab('deposit')">
+                    <i class="fa-solid fa-arrow-down"></i><span>Dépôt</span>
+                </div>
+                <div class="nav-card" data-tab="tasks" onclick="switchTab('tasks')">
+                    <i class="fa-solid fa-list-check"></i><span>Tâches (<span id="task-count">0/4</span>)</span>
+                </div>
+                <div class="nav-card" data-tab="withdraw" onclick="switchTab('withdraw')">
+                    <i class="fa-solid fa-arrow-up"></i><span>Retrait</span>
+                </div>
+                <div class="nav-card" data-tab="history" onclick="switchTab('history')">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>Suivi</span>
+                </div>
+                <div class="nav-card" data-tab="admin" onclick="switchTab('admin')">
+                    <i class="fa-solid fa-shield-check"></i><span>Validation</span>
+                </div>
+            </div>
+
+            <!-- TABLEAU -->
+            <div id="section-dashboard" class="section-view active">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="stat-label">Solde retirable</span>
+                        <span class="pill pill-approved" id="tier-badge">Aucun niveau</span>
+                    </div>
+                    <div class="amount-display"><span id="balance">0</span> Ar</div>
+                    <div class="stat-row"><span class="stat-label">Investissement validé</span><span class="stat-value" id="active-invest">0 Ar</span></div>
+                    <div class="stat-row"><span class="stat-label">Gain par tâche</span><span class="stat-value" id="gain-per-task">0 Ar</span></div>
+                    <div class="stat-row"><span class="stat-label">Gain quotidien estimé</span><span class="stat-value" id="daily-gain">0 Ar</span></div>
+                </div>
+
+                <div class="card">
+                    <h2 style="font-size:17px;margin-bottom:4px;">Grille des niveaux & prix de chaque tâche</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">4 tâches par jour (T1, T2, T3, T4) avec montant individuel affiché pour chaque niveau.</p>
+                    <div style="overflow-x:auto;">
+                        <table class="tier-table">
+                            <thead>
+                                <tr>
+                                    <th>Niveau</th>
+                                    <th>Invest.</th>
+                                    <th>T1</th>
+                                    <th>T2</th>
+                                    <th>T3</th>
+                                    <th>T4</th>
+                                    <th>Total/j</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tiers-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DÉPÔT -->
+            <div id="section-deposit" class="section-view">
+                <div class="card">
+                    <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Activation Mobile Money & Paiement</div>
+                    <h2 style="font-size:22px;margin-bottom:16px;">Nouvelle demande de dépôt</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">Niveau à activer</label>
+                        <select id="dep-tier" class="form-input" onchange="syncTierAmount()"></select>
+                    </div>
+
+                    <div class="gold-box">
+                        <div>
+                            <div class="gold-box-label" id="dep-op-label">Envoyer avec Orange Money</div>
+                            <div class="gold-box-value" id="dep-op-account">0374992446</div>
+                        </div>
+                        <button class="btn-copy" onclick="copyAccount()"><i class="fa-regular fa-copy"></i> Copier</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Opérateur</label>
+                        <select id="dep-op" class="form-input" onchange="syncOperator()">
+                            <option value="Orange Money">Orange Money</option>
+                            <option value="MVola">MVola</option>
+                            <option value="Airtel Money">Airtel Money</option>
+                            <option value="Visa">Visa</option>
+                            <option value="MasterCard">MasterCard</option>
+                            <option value="PayPal">PayPal</option>
+                            <option value="Crypto USDT">Crypto USDT (TRC20)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Numéro expéditeur</label>
+                        <input id="dep-sender" class="form-input" placeholder="034 00 000 00">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Référence de transaction (lettres et chiffres mélangés)</label>
+                        <input id="dep-ref" class="form-input" placeholder="Ex. TXN8K4M2P9" style="text-transform:uppercase;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Montant envoyé (Ar)</label>
+                        <input id="dep-amount" type="number" class="form-input" value="10000">
+                    </div>
+
+                    <button class="btn-gold" onclick="submitDeposit()">Envoyer la demande <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+
+            <!-- TÂCHES -->
+            <div id="section-tasks" class="section-view">
+                <div class="card">
+                    <h2 style="font-size:18px;margin-bottom:6px;">Tâches quotidiennes</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;" id="task-info">
+                        Barème affiché (Z1 par défaut). Faites valider un dépôt dans « Validation » pour encaisser vos gains.
+                    </p>
+                    <div id="tasks-list"></div>
+                </div>
+            </div>
+
+            <!-- RETRAIT -->
+            <div id="section-withdraw" class="section-view">
+                <div class="card">
+                    <h2 style="font-size:18px;margin-bottom:12px;">Demander un retrait</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+                        Minimum 5 000 Ar • Frais 5% • Solde disponible : <strong id="w-balance">0</strong> Ar
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label">Moyen de réception</label>
+                        <select id="w-method" class="form-input">
+                            <option>Orange Money</option>
+                            <option>MVola</option>
+                            <option>Airtel Money</option>
+                            <option>Visa</option>
+                            <option>MasterCard</option>
+                            <option>PayPal</option>
+                            <option>Crypto USDT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Numéro ou adresse de réception</label>
+                        <input id="w-account" class="form-input" placeholder="034 00 000 00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Montant à retirer (Ar)</label>
+                        <input id="w-amount" type="number" class="form-input" min="5000" placeholder="5000" oninput="updateWithdrawPreview()">
+                    </div>
+                    <div class="stat-row" style="margin-bottom:14px;">
+                        <span class="stat-label">Net à envoyer (après 5%)</span>
+                        <span class="stat-value" id="w-net" style="color:var(--accent-green);">0 Ar</span>
+                    </div>
+                    <button class="btn-primary" onclick="submitWithdraw()">Demander le retrait</button>
+                </div>
+            </div>
+
+            <!-- SUIVI -->
+            <div id="section-history" class="section-view">
+                <div class="card">
+                    <h2 style="font-size:18px;margin-bottom:12px;">Historique & Références</h2>
+                    <div id="history-list"></div>
+                </div>
+            </div>
+
+            <!-- VALIDATION (ADMIN DÉMO) -->
+            <div id="section-admin" class="section-view">
+                <div class="card">
+                    <h2 style="font-size:18px;margin-bottom:6px;">Panneau de validation (Démo)</h2>
+                    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+                        Vérifiez la référence reçue sur votre téléphone avant de valider un dépôt ou de marquer un retrait comme payé.
+                    </p>
+                    <div id="admin-list"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEY = 'serious_invest_state_v1';
+        const USERS_KEY = 'serious_invest_users_v1';
+        const SESSION_KEY = 'serious_invest_session_v1';
+
+        const OPERATORS = {
+            'Orange Money': '0374992446',
+            'MVola': '0345874563',
+            'Airtel Money': '0331234567',
+            'Visa': '4532 8910 2468 7731',
+            'MasterCard': '5412 7510 3894 6120',
+            'PayPal': 'paiement@serious-investissements.com',
+            'Crypto USDT': '0xdba66d1d726778120E8eC00667f...'
+        };
+        const TIERS = [
+            { id: 1, code: 'Z1', price: 10000, tasks: [187.5, 187.5, 187.5, 187.5] },
+            { id: 2, code: 'Z2', price: 20000, tasks: [375, 375, 375, 375] },
+            { id: 3, code: 'Z3', price: 40000, tasks: [750, 750, 750, 750] },
+            { id: 4, code: 'Z4', price: 60000, tasks: [1125, 1125, 1125, 1125] },
+            { id: 5, code: 'Z5', price: 100000, tasks: [1875, 1875, 1875, 1875] },
+            { id: 6, code: 'Z6', price: 200000, tasks: [3750, 3750, 3750, 3750] },
+            { id: 7, code: 'Z7', price: 400000, tasks: [7500, 7500, 7500, 7500] },
+            { id: 8, code: 'Z8', price: 600000, tasks: [11250, 11250, 11250, 11250] },
+            { id: 9, code: 'Z9', price: 1000000, tasks: [18750, 18750, 18750, 18750] },
+            { id: 10, code: 'Z10', price: 4000000, tasks: [75000, 75000, 75000, 75000] }
+        ];
+        const QUESTIONS = [
+            'Capitale historique de Madagascar',
+            'Nom de la monnaie nationale',
+            'Nombre de provinces de Madagascar',
+            'Arbre emblématique de Madagascar'
+        ];
+
+        const tierDaily = t => t.tasks.reduce((a, b) => a + b, 0);
+
+        const defaultState = () => ({
+            balance: 0,
+            activeInvest: 0,
+            tierId: null,
+            tierCode: 'Aucun',
+            doneTasks: [],
+            requests: []
+        });
+
+        let state = loadState();
+        function loadState() {
+            try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+            catch { return defaultState(); }
+        }
+        function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        function getUsers() {
+            try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); }
+            catch { return []; }
+        }
+        function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+        function getSession() {
+            try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+            catch { return null; }
+        }
+        function setSession(user) {
+            if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+            else localStorage.removeItem(SESSION_KEY);
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tab-login-btn').classList.toggle('active', isLogin);
+            document.getElementById('tab-register-btn').classList.toggle('active', !isLogin);
+            document.getElementById('form-login').classList.toggle('active', isLogin);
+            document.getElementById('form-register').classList.toggle('active', !isLogin);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim().replace(/\s+/g, '');
+            const password = document.getElementById('reg-password').value;
+
+            if (!fullName || !phone || password.length < 4) {
+                return toast('Remplissez tous les champs (mot de passe min. 4 caractères).');
+            }
+            const users = getUsers();
+            if (users.some(u => u.phone === phone)) {
+                return toast('Ce numéro est déjà inscrit. Utilisez Connexion.');
+            }
+            const newUser = { fullName, phone, password };
+            users.push(newUser);
+            saveUsers(users);
+            setSession({ fullName, phone });
+            e.target.reset();
+            updateAuthView();
+            toast(`Bienvenue ${fullName} ! Compte créé.`);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('login-name').value.trim();
+            const phone = document.getElementById('login-phone').value.trim().replace(/\s+/g, '');
+            const password = document.getElementById('login-password').value;
+
+            const users = getUsers();
+            const found = users.find(u =>
+                u.phone === phone &&
+                u.password === password &&
+                u.fullName.toLowerCase() === fullName.toLowerCase()
+            );
+            if (!found) {
+                return toast('Identifiants incorrects. Vérifiez ou inscrivez-vous.');
+            }
+            setSession({ fullName: found.fullName, phone: found.phone });
+            e.target.reset();
+            updateAuthView();
+            toast(`Bon retour, ${found.fullName} !`);
+        }
+
+        function logout() {
+            setSession(null);
+            updateAuthView();
+            toast('Vous êtes déconnecté.');
+        }
+
+        function updateAuthView() {
+            const session = getSession();
+            const authScreen = document.getElementById('auth-screen');
+            const appShell = document.getElementById('app-shell');
+            if (session) {
+                authScreen.style.display = 'none';
+                appShell.style.display = 'block';
+                document.getElementById('welcome-user').textContent = `${session.fullName} • ${session.phone}`;
+                renderAll();
+            } else {
+                authScreen.style.display = 'flex';
+                appShell.style.display = 'none';
+            }
+        }
+
+        function resetDemo() { state = defaultState(); saveState(); renderAll(); toast('Démo réinitialisée.'); }
+        function fmt(n) { return Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 1 }); }
+        function randRef(prefix) { return prefix + Math.random().toString(36).substring(2, 8).toUpperCase(); }
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(window._t);
+            window._t = setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-card').forEach(c => c.classList.toggle('active', c.dataset.tab === tab));
+            document.querySelectorAll('.section-view').forEach(s => s.classList.toggle('active', s.id === 'section-' + tab));
+            renderAll();
+        }
+
+        function initSelects() {
+            const sel = document.getElementById('dep-tier');
+            if (!sel.options.length) {
+                sel.innerHTML = TIERS.map(t =>
+                    `<option value="${t.id}">${t.code} • ${fmt(t.price)} Ar (${fmt(t.tasks[0])}/tâche • ${fmt(tierDaily(t))}/j)</option>`
+                ).join('');
+                syncTierAmount();
+            }
+            const tbody = document.getElementById('tiers-table-body');
+            if (!tbody.innerHTML) {
+                tbody.innerHTML = TIERS.map(t => `
+                    <tr>
+                        <td><span class="code-badge">${t.code}</span></td>
+                        <td>${fmt(t.price)}</td>
+                        <td class="task-price">${fmt(t.tasks[0])}</td>
+                        <td class="task-price">${fmt(t.tasks[1])}</td>
+                        <td class="task-price">${fmt(t.tasks[2])}</td>
+                        <td class="task-price">${fmt(t.tasks[3])}</td>
+                        <td><strong>${fmt(tierDaily(t))}</strong></td>
+                    </tr>
+                `).join('');
+            }
+            syncOperator();
+        }
+        function syncTierAmount() {
+            const t = TIERS.find(x => x.id === Number(document.getElementById('dep-tier').value));
+            if (t) document.getElementById('dep-amount').value = t.price;
+        }
+        function syncOperator() {
+            const op = document.getElementById('dep-op').value;
+            document.getElementById('dep-op-label').textContent = 'Envoyer avec ' + op;
+            document.getElementById('dep-op-account').textContent = OPERATORS[op] || '';
+        }
+        function copyAccount() {
+            navigator.clipboard?.writeText(document.getElementById('dep-op-account').textContent);
+            toast('Numéro / adresse copié.');
+        }
+
+        function submitDeposit() {
+            const tier = TIERS.find(x => x.id === Number(document.getElementById('dep-tier').value));
+            const op = document.getElementById('dep-op').value;
+            const sender = document.getElementById('dep-sender').value.trim();
+            const ref = document.getElementById('dep-ref').value.trim().toUpperCase();
+            const amount = Number(document.getElementById('dep-amount').value);
+
+            if (!sender) return toast('Entrez le numéro expéditeur.');
+            if (!/^[A-Z0-9-]{4,24}$/.test(ref)) return toast('Référence invalide (lettres et chiffres, ex. TXN8K4M2).');
+            if (amount !== tier.price) return toast(`Montant exact requis : ${fmt(tier.price)} Ar.`);
+
+            state.requests.unshift({
+                id: 'REQ-' + Date.now().toString().slice(-6),
+                kind: 'deposit',
+                status: 'pending',
+                tierId: tier.id,
+                operator: op,
+                sender,
+                ref,
+                amount,
+                createdAt: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveState();
+            document.getElementById('dep-sender').value = '';
+            document.getElementById('dep-ref').value = '';
+            toast(`Demande envoyée (Réf: ${ref}). En attente de validation.`);
+            switchTab('history');
+        }
+
+        function approveDeposit(id) {
+            const req = state.requests.find(r => r.id === id);
+            if (!req || req.status !== 'pending') return;
+            const tier = TIERS.find(t => t.id === req.tierId);
+            req.status = 'approved';
+            state.activeInvest += req.amount;
+            state.tierId = tier.id;
+            state.tierCode = tier.code;
+            state.doneTasks = [];
+            saveState();
+            renderAll();
+            toast(`Dépôt ${req.ref} validé • ${tier.code} activé.`);
+        }
+
+        function rejectRequest(id) {
+            const req = state.requests.find(r => r.id === id);
+            if (!req || req.status !== 'pending') return;
+            req.status = 'rejected';
+            if (req.kind === 'withdraw') state.balance += req.amount;
+            saveState();
+            renderAll();
+            toast('Demande refusée.');
+        }
+
+        function completeTask(idx) {
+            if (!state.activeInvest || !state.tierId) return toast("Faites valider un dépôt dans « Validation » pour encaisser.");
+            if (state.doneTasks.includes(idx)) return;
+            const tier = TIERS.find(t => t.id === state.tierId) || TIERS[0];
+            const reward = tier.tasks[idx];
+            state.doneTasks.push(idx);
+            state.balance += reward;
+            saveState();
+            renderAll();
+            toast(`+${fmt(reward)} Ar ajoutés.`);
+        }
+
+        function updateWithdrawPreview() {
+            const amt = Number(document.getElementById('w-amount').value) || 0;
+            document.getElementById('w-net').textContent = fmt(Math.max(0, amt * 0.95)) + ' Ar';
+        }
+
+        function submitWithdraw() {
+            const method = document.getElementById('w-method').value;
+            const account = document.getElementById('w-account').value.trim();
+            const amount = Number(document.getElementById('w-amount').value);
+            if (!account) return toast('Entrez le numéro ou compte de réception.');
+            if (!amount || amount < 5000) return toast('Minimum de retrait : 5 000 Ar.');
+            if (amount > state.balance) return toast('Solde insuffisant.');
+
+            state.balance -= amount;
+            state.requests.unshift({
+                id: 'WDR-' + Date.now().toString().slice(-6),
+                kind: 'withdraw',
+                status: 'pending',
+                operator: method,
+                account,
+                ref: randRef('WDR'),
+                amount,
+                createdAt: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+            saveState();
+            document.getElementById('w-amount').value = '';
+            updateWithdrawPreview();
+            toast('Retrait demandé. En attente de paiement.');
+            switchTab('history');
+        }
+
+        function payWithdraw(id) {
+            const req = state.requests.find(r => r.id === id);
+            if (!req || req.status !== 'pending') return;
+            req.status = 'paid';
+            req.payoutRef = randRef('PAY');
+            saveState();
+            renderAll();
+            toast(`Paiement marqué comme envoyé (${req.payoutRef}).`);
+        }
+
+        function renderAll() {
+            initSelects();
+            const activeTier = TIERS.find(t => t.id === state.tierId);
+            const displayTier = activeTier || TIERS[0];
+            const daily = activeTier ? tierDaily(activeTier) : 0;
+            const perTask = activeTier ? activeTier.tasks[0] : 0;
+
+            document.getElementById('balance').textContent = fmt(state.balance);
+            document.getElementById('w-balance').textContent = fmt(state.balance);
+            document.getElementById('active-invest').textContent = fmt(state.activeInvest) + ' Ar';
+            document.getElementById('gain-per-task').textContent = fmt(perTask) + ' Ar';
+            document.getElementById('daily-gain').textContent = fmt(daily) + ' Ar';
+            document.getElementById('tier-badge').textContent = activeTier ? state.tierCode : 'Aucun niveau';
+            document.getElementById('task-count').textContent = `${state.doneTasks.length}/4`;
+
+            document.getElementById('task-info').textContent = activeTier
+                ? `Niveau ${activeTier.code} actif : total ${fmt(tierDaily(activeTier))} Ar/jour.`
+                : `Barème affiché (${displayTier.code} : ${fmt(tierDaily(displayTier))} Ar/jour). Faites valider un dépôt dans « Validation » pour encaisser.`;
+
+            document.getElementById('tasks-list').innerHTML = QUESTIONS.map((q, i) => {
+                const price = displayTier.tasks[i];
+                const done = state.doneTasks.includes(i);
+                return `<div class="task-box">
+                    <div>
+                        <div style="font-size:14px;">Tâche ${i + 1} : ${q}</div>
+                        <div style="font-size:12px;color:var(--accent-green);">Prix de la tâche : +${fmt(price)} Ar</div>
+                    </div>
+                    <button class="btn-sm btn-copy" ${done ? 'disabled style="opacity:.5"' : ''} onclick="completeTask(${i})">${done ? 'Fait' : 'Valider'}</button>
+                </div>`;
+            }).join('');
+
+            const pillMap = { pending: 'pill-pending', approved: 'pill-approved', paid: 'pill-approved', rejected: 'pill-rejected' };
+            const labelMap = { pending: 'En attente', approved: 'Validé', paid: 'Payé', rejected: 'Refusé' };
+
+            document.getElementById('history-list').innerHTML = state.requests.length
+                ? state.requests.map(r => `
+                    <div class="task-box">
+                        <div>
+                            <div style="font-size:14px;font-weight:600;">${r.kind === 'deposit' ? 'Dépôt' : 'Retrait'} • ${fmt(r.amount)} Ar</div>
+                            <div style="font-size:12px;color:var(--text-muted);">${r.operator} • ${r.createdAt}</div>
+                            <div style="margin-top:4px;"><span class="ref-code">Réf: ${r.ref}</span> ${r.payoutRef ? `<span class="ref-code">Paiement: ${r.payoutRef}</span>` : ''}</div>
+                        </div>
+                        <span class="pill ${pillMap[r.status]}">${labelMap[r.status]}</span>
+                    </div>`).join('')
+                : '<p style="font-size:13px;color:var(--text-muted);">Aucune demande pour le moment.</p>';
+
+            const pending = state.requests.filter(r => r.status === 'pending');
+            document.getElementById('admin-list').innerHTML = pending.length
+                ? pending.map(r => `
+                    <div class="task-box" style="flex-direction:column;align-items:stretch;">
+                        <div style="display:flex;justify-content:space-between;gap:8px;">
+                            <div>
+                                <strong>${r.kind === 'deposit' ? 'Dépôt' : 'Retrait'} — ${fmt(r.amount)} Ar</strong>
+                                <div style="font-size:12px;color:var(--text-muted);">${r.operator} • ${r.kind === 'deposit' ? 'Exp: ' + r.sender : 'Vers: ' + r.account}</div>
+                                <div style="margin-top:4px;"><span class="ref-code">Réf: ${r.ref}</span></div>
+                            </div>
+                            <span class="pill pill-pending">En attente</span>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:10px;">
+                            ${r.kind === 'deposit'
+                                ? `<button class="btn-sm btn-approve" onclick="approveDeposit('${r.id}')">Valider dépôt</button>`
+                                : `<button class="btn-sm btn-approve" onclick="payWithdraw('${r.id}')">Marquer payé</button>`}
+                            <button class="btn-sm btn-reject" onclick="rejectRequest('${r.id}')">Refuser</button>
+                        </div>
+                    </div>`).join('')
+                : '<p style="font-size:13px;color:var(--text-muted);">Aucune demande en attente.</p>';
+        }
+
+        updateAuthView();
+    </script>
+</body>
+</html>
