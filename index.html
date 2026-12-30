@@ -795,5 +795,71 @@
 
         updateAuthView();
     </script>
+<button onclick="ouvrirAdmin()" style="opacity:0.25; font-size:11px; margin-top:20px; background:none; border:none; color:#fff;">
+  Admin
+</button>
+
+<div id="panelAdmin" style="display:none; position:fixed; inset:0; background:#0b0c10; z-index:9999; padding:20px; overflow-y:auto; color:#fff;">
+  <h2>🔐 Espace Admin</h2>
+  <button onclick="fermerAdmin()" style="background:#333; color:#fff; padding:8px 12px; border:none; border-radius:6px;">Fermer</button>
+  
+  <div style="margin-top:20px; background:#14161f; padding:15px; border-radius:10px; border:1px solid #232736;">
+    <h3>Générer un code d'activation</h3>
+    <label>Numéro du client (ex: 0341234567)</label><br>
+    <input id="adminTel" type="text" placeholder="03..." style="width:100%; padding:10px; margin:8px 0; border-radius:6px;"><br>
+    
+    <label>Niveau à débloquer</label><br>
+    <select id="adminNiveau" style="width:100%; padding:10px; margin:8px 0; border-radius:6px;">
+      <option value="Z1">Z1</option><option value="Z2">Z2</option><option value="Z3">Z3</option>
+      <option value="Z4">Z4</option><option value="Z5">Z5</option><option value="Z6">Z6</option>
+      <option value="Z7">Z7</option><option value="Z8">Z8</option><option value="Z9">Z9</option>
+      <option value="Z10">Z10</option>
+    </select><br>
+    
+    <button onclick="genererCodeAdmin()" style="width:100%; padding:12px; background:#00e676; color:#000; font-weight:bold; border:none; border-radius:6px; margin-top:10px;">
+      Générer le code
+    </button>
+    
+    <p id="resultatCode" style="margin-top:15px; font-size:18px; font-weight:bold; color:#f4d35e; text-align:center;"></p>
+  </div>
+</div>
+
+<script>
+    
+  const MOT_DE_PASSE_ADMIN = "SERIOUS_MG_99";
+  const CLE_SECRETE = "SERIOUS_MG_99";
+
+  function ouvrirAdmin() {
+    const mdp = prompt("Mot de passe admin :");
+    if (mdp === MOT_DE_PASSE_ADMIN) {
+      document.getElementById("panelAdmin").style.display = "block";
+    } else if (mdp !== null) {
+      alert("Accès refusé.");
+    }
+  }
+
+  function fermerAdmin() {
+    document.getElementById("panelAdmin").style.display = "none";
+  }
+
+  function calculCode(tel, niveau) {
+    const str = tel.trim() + "-" + niveau + "-" + CLE_SECRETE;
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return "SI-" + niveau + "-" + Math.abs(hash).toString(36).toUpperCase().slice(0, 6);
+  }
+
+  function genererCodeAdmin() {
+    const tel = document.getElementById("adminTel").value;
+    const niv = document.getElementById("adminNiveau").value;
+    if (!tel) return alert("Entre le numéro du client.");
+    const code = calculCode(tel, niv);
+    document.getElementById("resultatCode").innerText = "Code : " + code;
+  }
+</script>
+    
 </body>
 </html>
